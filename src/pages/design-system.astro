@@ -477,7 +477,7 @@ import Footer from "../components/Footer.astro";
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <span class="rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-accent-foreground shadow-sm">Interactive</span>
-            <p class="text-xs text-muted-foreground">Filled badge. Sits on top of a card preview the visitor can play with. Added by the card itself, not a Notion tag.</p>
+            <p class="text-xs text-muted-foreground">Filled badge. Sits on top of a card preview when its Notion tags include "Interactive".</p>
           </div>
         </div>
 
@@ -505,14 +505,15 @@ import Footer from "../components/Footer.astro";
                   </svg>
                 </div>
               </div>
-              <div class="card-content flex flex-1 flex-col gap-3 p-6">
-                <h2 class="text-xl font-semibold leading-tight">Case Study Title</h2>
-                <p class="flex-1 text-sm leading-relaxed text-muted-foreground">A short description of the project. This is text-sm with relaxed line height and muted-foreground color.</p>
-                <div class="flex flex-wrap gap-2">
-                  <span class="rounded-full border border-border/60 px-2.5 py-0.5 text-xs text-muted-foreground">Research</span>
-                  <span class="rounded-full border border-border/60 px-2.5 py-0.5 text-xs text-muted-foreground">UI Systems</span>
+              <div class="card-content flex flex-col bg-card p-4">
+                <div class="flex min-h-9 items-center gap-3">
+                  <h2 class="min-w-0 flex-1 text-xl font-semibold leading-tight">Case Study Title</h2>
+                  <span class="text-muted-foreground">↗</span>
                 </div>
-                <a class="inline-flex items-center text-sm font-medium text-accent hover:underline" href="#">View project →</a>
+                <div class="mt-2 flex flex-wrap gap-1.5">
+                  <span class="rounded-full border border-border/60 px-2 py-0.5 text-[11px] text-muted-foreground">Research</span>
+                  <span class="rounded-full border border-border/60 px-2 py-0.5 text-[11px] text-muted-foreground">UI Systems</span>
+                </div>
               </div>
             </article>
           </div>
@@ -524,7 +525,7 @@ import Footer from "../components/Footer.astro";
               <div class="grid grid-cols-[6rem_1fr] gap-4 p-3"><span class="font-mono text-muted-foreground">image</span><span>Whole preview opens the modal. Hover zoom and an expand icon. Tall images become a portrait card.</span></div>
               <div class="grid grid-cols-[6rem_1fr] gap-4 p-3"><span class="font-mono text-muted-foreground">motion</span><span>Lottie. Plays by itself; the whole preview opens the modal.</span></div>
               <div class="grid grid-cols-[6rem_1fr] gap-4 p-3"><span class="font-mono text-muted-foreground">video</span><span>YouTube, video files. Own player controls in place; "Expand" opens a big player and stops the small one.</span></div>
-              <div class="grid grid-cols-[6rem_1fr] gap-4 p-3"><span class="font-mono text-muted-foreground">interactive</span><span>Figma, Rive, Unicorn Studio, other embeds. Live in place, "Interactive" badge, "Expand" opens it big.</span></div>
+              <div class="grid grid-cols-[6rem_1fr] gap-4 p-3"><span class="font-mono text-muted-foreground">interactive</span><span>Figma, Rive, Unicorn Studio, other embeds. Live in place; "Expand" opens it big. The filled badge comes from the Notion tag.</span></div>
             </div>
           </div>
 
@@ -537,9 +538,12 @@ import Footer from "../components/Footer.astro";
                     <div class="card-image h-full w-full bg-gradient-to-b from-neutral-700 via-neutral-500 to-neutral-300"></div>
                   </div>
                 </div>
-                <div class="card-content relative z-10 flex flex-1 flex-col gap-3 p-6">
+                <div class="card-content relative z-10 flex flex-col bg-card p-4">
                   <h2 class="text-xl font-semibold leading-tight">Tall image</h2>
-                  <p class="text-sm leading-relaxed text-muted-foreground">When an image is taller than wide, it fills the whole card and runs under the text, which sits on a frosted panel.</p>
+                  <div class="mt-2 flex gap-1.5">
+                    <span class="rounded-full border border-border/60 px-2 py-0.5 text-[11px] text-muted-foreground">3D</span>
+                    <span class="rounded-full border border-border/60 px-2 py-0.5 text-[11px] text-muted-foreground">Visual design</span>
+                  </div>
                 </div>
               </article>
             </div>
@@ -582,7 +586,7 @@ import Footer from "../components/Footer.astro";
               </div>
             </div>
           </div>
-          <p class="text-xs text-muted-foreground">Opens via <code class="rounded-sm bg-muted px-1.5 py-0.5 font-mono">data-modal-target="id"</code>. Animated with translate-y + opacity (200ms). ESC key and backdrop click both close. Focus moves to the close button on open, and Tab stays inside the panel. Content inside <code class="rounded-sm bg-muted px-1.5 py-0.5 font-mono">&lt;template data-modal-lazy&gt;</code> is only added while the modal is open, so players and embeds do not load or play in the background. The card modal shows media on top (up to 72% of the screen height) with the text below.</p>
+          <p class="text-xs text-muted-foreground">Opens via <code class="rounded-sm bg-muted px-1.5 py-0.5 font-mono">data-modal-target="id"</code>. Animated with translate-y + opacity (200ms). ESC key and backdrop click both close. Focus moves to the close button on open, and Tab stays inside the panel. Content inside <code class="rounded-sm bg-muted px-1.5 py-0.5 font-mono">&lt;template data-modal-lazy&gt;</code> is only added while the modal is open. The card modal stacks contained media and details on mobile. On desktop it uses a near-full-screen 2:1 split: full-width scrollable media on the left and independently scrollable details on the right.</p>
         </div>
 
       </section>

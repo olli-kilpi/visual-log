@@ -1,6 +1,6 @@
 // Utility functions for detecting and handling embed types
 
-export type EmbedType = 'lottie' | 'rive' | 'rive-embed' | 'figma' | 'video' | 'youtube' | 'unicorn' | 'iframe' | 'none';
+export type EmbedType = 'image' | 'lottie' | 'rive' | 'rive-embed' | 'figma' | 'video' | 'youtube' | 'unicorn' | 'iframe' | 'none';
 
 /**
  * Auto-detect embed type from URL or manual override
@@ -45,6 +45,14 @@ export function detectEmbedType(url: string, manualType?: string): EmbedType {
   if (lowerUrl.match(/\.(mp4|webm|mov|avi)$/i)) {
     return 'video';
   }
+
+  // Image hosts serve images without a file extension in the URL
+  if (
+    lowerUrl.match(/\.(jpe?g|png|webp|gif|avif|svg)(\?|$)/i) ||
+    lowerUrl.includes('images.unsplash.com')
+  ) {
+    return 'image';
+  }
   
   // Generic iframe fallback for other URLs
   return 'iframe';
@@ -62,6 +70,7 @@ export type PreviewKind = 'image' | 'motion' | 'video' | 'interactive';
 export function getPreviewKind(embedType: EmbedType): PreviewKind {
   switch (embedType) {
     case 'none':
+    case 'image':
       return 'image';
     case 'lottie':
       return 'motion';
