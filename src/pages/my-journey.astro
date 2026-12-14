@@ -1,6 +1,6 @@
 ---
 /*
- * My Journey — scroll selects, story hangs off the playhead.
+ * My Journey. Scroll selects, and the story hangs off the playhead.
  *
  * Scroll → playhead highlights a stop. Title chip + body sit in the
  *          fixed playhead (out of document flow), so stop geometry
@@ -32,9 +32,9 @@ interface Stop {
   body: string;
 }
 
-/* Dummy milestones — not real events. Replace when the real stories land. */
+/* Dummy milestones. Not real events. Replace when the real stories land. */
 const stops: Stop[] = [
-  { id: "s1",  year: 2005, track: "art",     title: "Placeholder · short story",     body: "Dummy text. This is not a real event — it only fills a short story on the Traditional Art track." },
+  { id: "s1",  year: 2005, track: "art",     title: "Placeholder · short story",     body: "Dummy text. This is not a real event. It only fills a short story on the Traditional Art track." },
   { id: "s2",  year: 2008, track: "art",     title: "Placeholder · another short",   body: "Dummy text. Sample copy so this year has a second Traditional Art stop." },
   { id: "s3",  year: 2009, track: "digital", title: "Placeholder · digital A",       body: "Dummy text. Fake Digital Art milestone. Nothing here is biographical." },
   { id: "s4",  year: 2011, track: "it",      title: "Placeholder · two paragraphs",  body: "Dummy text. A made-up IT stop with a second paragraph so we can see how wrapping behaves.\n\nStill placeholder. Not a job, not a company, not a real year in this life." },
@@ -62,7 +62,7 @@ const filterBtnClass =
   "rounded-full border border-border/60 px-3 py-1.5 text-xs text-muted-foreground transition hover:border-accent/40 data-[active=true]:border-transparent data-[active=true]:bg-accent data-[active=true]:text-accent-foreground";
 ---
 
-<BaseLayout title="My Journey — Olli Kilpi" unicorn={false}>
+<BaseLayout title="My Journey - Olli Kilpi" unicorn={false}>
   <Navigation />
 
   <main class="journey-page bg-bg">
@@ -88,7 +88,7 @@ const filterBtnClass =
     <!-- Same grid as the tracks, so the rule and dots share one geometry -->
     <div class="playhead" id="playhead">
       <div class="playhead-grid section-shell !py-0">
-        <span class="playhead-era font-mono text-xs text-muted-foreground" id="playheadEra" aria-hidden="true">—</span>
+        <span class="playhead-era font-mono text-xs text-muted-foreground" id="playheadEra" aria-hidden="true"></span>
         <span class="playhead-rule" aria-hidden="true">
           <span class="playhead-mark bg-muted-foreground"></span>
         </span>
@@ -254,7 +254,7 @@ const filterBtnClass =
 
   /*
    * Title sits in-flow on the playhead line. Body is position:absolute
-   * below it — hanging off the chip, never in document flow, so tick()
+   * below it, hanging off the chip, never in document flow, so tick()
    * and stop rows stay exactly as they are.
    */
   .tip-cluster {
@@ -521,7 +521,7 @@ const filterBtnClass =
       page.classList.remove("has-active");
       tipCluster.hidden = true;
       activeId = null;
-      playheadEra.textContent = "—";
+      playheadEra.textContent = "";
       return;
     }
 
@@ -533,7 +533,7 @@ const filterBtnClass =
 
     page.classList.add("has-active");
     tipCluster.hidden = false;
-    playheadEra.textContent = row.dataset.year ?? "—";
+    playheadEra.textContent = row.dataset.year ?? "";
   }
 
   function tick(): void {

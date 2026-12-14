@@ -1,5 +1,5 @@
 ---
-// Section 1 — The "proof" section (v3)
+// Section 1. The "proof" section (v3).
 // Outer carousel: 3 project slides, 100vh
 // Each slide: inner image carousel (3 frames, auto-crossfade)
 // Navigation: thumbnail window-frame cards instead of dots
@@ -9,12 +9,12 @@ const cases = [
     title: "Redesigning the Service Platform",
     role: "Lead UX Designer",
     problem: "Legacy enterprise tool with 12-second average task completion time",
-    outcome: "3.2s average — 73% faster",
+    outcome: "3.2s average, 73% faster",
     tag: "Enterprise UX",
     bg: "linear-gradient(135deg, #1a1a2e 0%, #16213e 45%, #0f3460 100%)",
     glow: "radial-gradient(circle at 68% 28%, rgba(96,130,255,0.18) 0%, transparent 55%)",
     windowSide: "right" as const,
-    // 3 placeholder images — different shades + subtle UI-hint patterns
+    // 3 placeholder images. Different shades and subtle UI-hint patterns.
     images: [
       {
         bg: "linear-gradient(160deg, #1e2d60 0%, #2a4280 100%)",
@@ -64,7 +64,7 @@ const cases = [
     title: "Mobile-First Citizen Portal",
     role: "UX Designer & Prototyper",
     problem: "Public sector service with 28% mobile completion rate",
-    outcome: "78% completion — launched to 200k+ users",
+    outcome: "78% completion, launched to 200k+ users",
     tag: "Public Sector",
     bg: "linear-gradient(135deg, #12202e 0%, #0e1a24 50%, #071018 100%)",
     glow: "radial-gradient(circle at 72% 65%, rgba(56,189,248,0.14) 0%, transparent 50%)",
@@ -150,7 +150,7 @@ const cases = [
         {/* Bottom scrim */}
         <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
 
-        {/* Text content — extra bottom padding to clear thumbnails */}
+        {/* Text content. Extra bottom padding to clear thumbnails. */}
         <div class="section-shell relative z-10 pb-48 pt-28 lg:pb-52">
           <div class:list={["max-w-lg", c.windowSide === "left" ? "lg:ml-auto" : ""]}>
             <span class="mb-5 inline-block rounded-full border border-white/20 px-3 py-1 font-mono text-xs tracking-wider text-white/55 uppercase">
@@ -219,7 +219,7 @@ const cases = [
             <span class="h-1.5 w-1.5 rounded-full bg-white/15" />
             <span class="h-1.5 w-1.5 rounded-full bg-white/10" />
           </div>
-          {/* Preview image — first gradient of this project */}
+          {/* Preview image. First gradient of this project. */}
           <div
             class="h-[calc(98px-1.625rem)] w-full"
             style={`background: ${c.images[0].bg}; background-image: ${c.images[0].pattern}`}

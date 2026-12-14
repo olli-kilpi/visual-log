@@ -4,10 +4,12 @@ interface Props {
   src: string;
   artboard?: string;
   stateMachine?: string;
+  autoBind?: boolean;
+  syncTheme?: boolean;
 }
 
-const { src, artboard, stateMachine } = Astro.props;
-const canvasId = `rive-${Math.random().toString(36).substr(2, 9)}`;
+const { src, artboard, stateMachine, autoBind = false, syncTheme = false } = Astro.props;
+const canvasId = `rive-${Math.random().toString(36).slice(2, 9)}`;
 ---
 
 <div class="relative h-full w-full">
@@ -15,60 +17,84 @@ const canvasId = `rive-${Math.random().toString(36).substr(2, 9)}`;
 </div>
 
 <script
-  src="https://unpkg.com/@rive-app/canvas@2.7.0/rive.js"
+  src="https://unpkg.com/@rive-app/canvas@2.59.0/rive.js"
   defer
 ></script>
 
-<script define:vars={{ canvasId, src, artboard, stateMachine }}>
-  // Wait for Rive to load and DOM to be ready
+<script define:vars={{ canvasId, src, artboard, stateMachine, autoBind, syncTheme }}>
   function initRive() {
-    // Check if Rive library is loaded
-    if (typeof window.rive === 'undefined') {
+    if (typeof window.rive === "undefined") {
       setTimeout(initRive, 100);
       return;
     }
 
     const canvas = document.getElementById(canvasId);
     if (!canvas) {
-      // Canvas not found yet, retry
       setTimeout(initRive, 100);
       return;
     }
 
-    // Ensure canvas has dimensions
-    const container = canvas.parentElement;
-    if (container) {
-      const rect = container.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        canvas.width = rect.width;
-        canvas.height = rect.height;
-      }
-    }
-
     try {
+      let riveInstance;
+      let themeIsDark;
+
+      function applyTheme() {
+        if (!themeIsDark) return;
+        themeIsDark.value = document.documentElement.classList.contains("dark");
+      }
+
       const riveConfig = {
         src: src,
         canvas: canvas,
         autoplay: true,
+        autoBind: autoBind || syncTheme,
         layout: new window.rive.Layout({
           fit: window.rive.Fit.Contain,
           alignment: window.rive.Alignment.Center,
         }),
+        onLoad: () => {
+          riveInstance.resizeDrawingSurfaceToCanvas();
+          if (syncTheme) {
+            const themeViewModel = riveInstance.viewModelByName("ThemeVM");
+            const themeInstance = themeViewModel?.defaultInstance();
+            themeIsDark = themeInstance?.boolean("isDark") ?? null;
+            if (themeInstance) {
+              applyTheme();
+              riveInstance.setGlobalViewModelInstance("ThemeVM", themeInstance);
+              riveInstance.bind();
+            }
+          }
+        },
       };
 
       if (artboard) riveConfig.artboard = artboard;
       if (stateMachine) riveConfig.stateMachines = stateMachine;
 
-      new window.rive.Rive(riveConfig);
+      riveInstance = new window.rive.Rive(riveConfig);
+
+      const container = canvas.parentElement;
+      if (container && "ResizeObserver" in window) {
+        const resizeObserver = new ResizeObserver(() => {
+          riveInstance.resizeDrawingSurfaceToCanvas();
+        });
+        resizeObserver.observe(container);
+      }
+
+      if (syncTheme) {
+        const themeObserver = new MutationObserver(applyTheme);
+        themeObserver.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ["class"],
+        });
+      }
     } catch (error) {
-      console.error('Rive load error:', error);
-      console.error('Failed to load Rive file:', src);
+      console.error("Rive load error:", error);
+      console.error("Failed to load Rive file:", src);
     }
   }
 
-  // Start initialization when DOM is ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initRive);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initRive);
   } else {
     initRive();
   }
