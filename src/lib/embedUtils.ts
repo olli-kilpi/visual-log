@@ -1,6 +1,6 @@
 // Utility functions for detecting and handling embed types
 
-export type EmbedType = 'lottie' | 'rive' | 'rive-embed' | 'figma' | 'video' | 'youtube' | 'unicorn' | 'iframe' | 'none';
+export type EmbedType = 'image' | 'lottie' | 'rive' | 'rive-embed' | 'figma' | 'video' | 'youtube' | 'unicorn' | 'iframe' | 'none';
 
 /**
  * Auto-detect embed type from URL or manual override
@@ -45,9 +45,59 @@ export function detectEmbedType(url: string, manualType?: string): EmbedType {
   if (lowerUrl.match(/\.(mp4|webm|mov|avi)$/i)) {
     return 'video';
   }
+
+  // Image hosts serve images without a file extension in the URL
+  if (
+    lowerUrl.match(/\.(jpe?g|png|webp|gif|avif|svg)(\?|$)/i) ||
+    lowerUrl.includes('images.unsplash.com')
+  ) {
+    return 'image';
+  }
   
   // Generic iframe fallback for other URLs
   return 'iframe';
+}
+
+/**
+ * How a card preview behaves for the visitor:
+ * - image: static picture, the whole preview opens the modal
+ * - motion: plays by itself but cannot be interacted with, opens like an image
+ * - video: has its own player controls, opened with a separate expand button
+ * - interactive: the visitor plays with it in place, opened with a separate expand button
+ */
+export type PreviewKind = 'image' | 'motion' | 'video' | 'interactive';
+
+export function getPreviewKind(embedType: EmbedType): PreviewKind {
+  switch (embedType) {
+    case 'none':
+    case 'image':
+      return 'image';
+    case 'lottie':
+      return 'motion';
+    case 'video':
+    case 'youtube':
+      return 'video';
+    default:
+      return 'interactive';
+  }
+}
+
+/**
+ * Width / height of the embed frame. Keep in sync with getAspectRatioClass.
+ */
+export function getAspectRatio(embedType: EmbedType): number {
+  switch (embedType) {
+    case 'figma':
+      return 4 / 3;
+    case 'lottie':
+    case 'rive':
+    case 'rive-embed':
+      return 1;
+    case 'unicorn':
+      return 16 / 10;
+    default:
+      return 16 / 9;
+  }
 }
 
 /**

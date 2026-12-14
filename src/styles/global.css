@@ -36,7 +36,7 @@
 
   /* Blog layout toggle styles */
   [data-layout="grid"] {
-    @apply grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3;
+    @apply grid grid-cols-1 gap-6 md:grid-cols-2;
   }
 
   /* All cards default to flex column (vertical) */
@@ -72,6 +72,62 @@
   [data-layout="grid"] .card-media,
   [data-layout="grid"] .card-content {
     @apply w-full;
+  }
+
+  /* Portrait image card: the image fills the whole card and runs under
+     the text, which sits on a frosted panel. The frame keeps a taller
+     shape so more of the image shows above the text. */
+  .card[data-orientation="portrait"] .card-image-frame {
+    aspect-ratio: 4 / 5;
+    @apply bg-transparent;
+  }
+
+  .card[data-orientation="portrait"] .card-image {
+    @apply absolute inset-0;
+  }
+
+  /* Grid: the card takes the image's shape, capped at 2:3 (--card-ratio is
+     set by Card.astro). The image is pinned to the top at full width, so the
+     top and side edges always show and only the bottom gets cut. */
+  [data-layout="grid"] .card[data-orientation="portrait"] {
+    aspect-ratio: var(--card-ratio, 2 / 3);
+    align-self: start;
+  }
+
+  [data-layout="grid"] .card[data-orientation="portrait"] .card-media {
+    flex: 1 1 auto;
+  }
+
+  [data-layout="grid"] .card[data-orientation="portrait"] .card-image-frame {
+    aspect-ratio: auto;
+    height: 100%;
+  }
+
+  [data-layout="grid"] .card[data-orientation="portrait"] .card-image {
+    @apply bottom-auto origin-top;
+    height: auto;
+  }
+
+  .card[data-orientation="portrait"] .card-content {
+    @apply border-t border-white/10 backdrop-blur-xl backdrop-saturate-150;
+    /* Token colors are plain var()s, so Tailwind's /70 opacity shorthand does not work on them */
+    background-color: color-mix(in srgb, var(--color-card) 70%, transparent);
+  }
+
+  /* Mobile modal media is contained so details remain reachable. Desktop
+     uses a split view and lets tall images scroll at their natural ratio. */
+  .card-modal-media {
+    --modal-media-h: 48vh;
+  }
+
+  .card-modal-embed {
+    max-width: calc(var(--modal-media-h) * var(--modal-ratio) + 3rem);
+  }
+
+  @media (min-width: 1024px) {
+    .card-modal-embed {
+      max-width: none;
+    }
   }
 
   /* Rich body content inside card modal */
