@@ -1,28 +1,40 @@
 ---
 // Hero section. Text comes from Notion. The maze needs a pointer, so it is desktop only.
+// Desktop also plays a short splash: the maze sits centered, then slides into this layout
+// while the text fades in and spreads from the vertical center. Knobs live in the style block.
 import { getContent } from "../lib/content";
 import RivePlayer from "./embeds/RivePlayer.astro";
 
 const content = await getContent();
 ---
 
+<script is:inline>
+  (function () {
+    var desktop = window.matchMedia("(min-width: 1024px)").matches;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (desktop && !reduce) document.documentElement.classList.add("hero-splash");
+  })();
+</script>
+
 <section
   id="hero"
   class="sticky top-0 z-0 flex min-h-[calc(100dvh-var(--nav-height))] flex-col justify-center overflow-hidden border-b border-border/50 bg-muted lg:h-[calc(100dvh-var(--nav-height))]"
 >
   <div class="mx-auto grid w-full max-w-screen-xl items-center gap-8 px-6 py-8 md:px-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:py-12">
-    <div class="max-w-xl space-y-6">
-      <p class="text-sm uppercase tracking-[0.2em] text-muted-foreground">
-        {content["hero.role"]}
-      </p>
-      <h1 class="text-5xl font-semibold leading-tight md:text-6xl lg:text-7xl">
-        {content["hero.title"]}
-      </h1>
-      <p class="text-lg leading-relaxed text-muted-foreground md:text-xl">
-        {content["hero.body"]}
-      </p>
+    <div class="hero-copy-reveal max-w-xl">
+      <div class="hero-copy space-y-6">
+        <p class="text-sm uppercase tracking-[0.2em] text-muted-foreground">
+          {content["hero.role"]}
+        </p>
+        <h1 class="text-5xl font-semibold leading-tight md:text-6xl lg:text-7xl">
+          {content["hero.title"]}
+        </h1>
+        <p class="text-lg leading-relaxed text-muted-foreground md:text-xl">
+          {content["hero.body"]}
+        </p>
+      </div>
     </div>
-    <div class="hidden lg:block lg:h-[min(42vw,68dvh)] lg:w-[min(42vw,68dvh)]">
+    <div class="hero-maze hidden lg:block lg:h-[min(42vw,68dvh)] lg:w-[min(42vw,68dvh)]">
       <RivePlayer
         src="/rive/maze--01.riv"
         stateMachine="State Machine 1"
@@ -32,3 +44,203 @@ const content = await getContent();
     </div>
   </div>
 </section>
+
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    if (!root.classList.contains("hero-splash")) return;
+
+    var hero = document.getElementById("hero");
+    var maze = hero && hero.querySelector(".hero-maze");
+    if (!hero || !maze) return;
+
+    var heroRect = hero.getBoundingClientRect();
+    var mazeRect = maze.getBoundingClientRect();
+    if (mazeRect.width === 0) {
+      root.classList.remove("hero-splash");
+      return;
+    }
+
+    var dx = Math.round(heroRect.left + heroRect.width / 2 - (mazeRect.left + mazeRect.width / 2));
+    var dy = Math.round(heroRect.top + heroRect.height / 2 - (mazeRect.top + mazeRect.height / 2));
+    maze.style.transform = "translate3d(" + dx + "px, " + dy + "px, 0)";
+
+    // Break wrapped paragraphs into lines, then park every line on the
+    // copy's horizontal center. The outro carries each line home, so the
+    // block grows the same distance above and below that line.
+    var copy = hero.querySelector(".hero-copy");
+    if (copy) {
+      var blocks = copy.children;
+      for (var b = 0; b < blocks.length; b++) splitLines(blocks[b]);
+
+      var copyRect = copy.getBoundingClientRect();
+      var centerY = copyRect.top + copyRect.height / 2;
+      var lines = copy.querySelectorAll(".hero-line");
+      for (var i = 0; i < lines.length; i++) {
+        var rect = lines[i].getBoundingClientRect();
+        var shift = Math.round(centerY - (rect.top + rect.height / 2));
+        lines[i].style.transform = "translate3d(0, " + shift + "px, 0)";
+      }
+    }
+
+    root.classList.add("hero-splash-ready");
+
+    function splitLines(el) {
+      var original = el.textContent;
+      var words = original.trim().split(/\s+/);
+      if (words.length < 2) {
+        el.classList.add("hero-line");
+        return;
+      }
+
+      el.textContent = "";
+      var wordEls = [];
+      for (var i = 0; i < words.length; i++) {
+        var word = document.createElement("span");
+        word.textContent = words[i];
+        el.appendChild(word);
+        if (i < words.length - 1) el.appendChild(document.createTextNode(" "));
+        wordEls.push(word);
+      }
+
+      var groups = [];
+      for (var w = 0; w < wordEls.length; w++) {
+        var top = wordEls[w].offsetTop;
+        var last = groups[groups.length - 1];
+        if (!last || Math.abs(last.top - top) > 2) groups.push({ top: top, spans: [wordEls[w]] });
+        else last.spans.push(wordEls[w]);
+      }
+
+      if (groups.length < 2) {
+        el.textContent = original;
+        el.classList.add("hero-line");
+        return;
+      }
+
+      el.textContent = "";
+      for (var g = 0; g < groups.length; g++) {
+        var line = document.createElement("span");
+        line.className = "hero-line";
+        for (var s = 0; s < groups[g].spans.length; s++) {
+          if (s > 0) line.appendChild(document.createTextNode(" "));
+          line.appendChild(groups[g].spans[s]);
+        }
+        el.appendChild(line);
+      }
+    }
+  })();
+</script>
+
+<style>
+  /* Splash knobs. Edit these and refresh. Times are milliseconds, no unit.
+     hold: how long the maze sits alone.
+     move / ease: the maze slide. The maze stays the same size.
+     text / text-ease: the words traveling off the center line. text-ease is
+     slow at the end (the last number is 1, and the third number is small).
+     fade-delay: milliseconds the letters stay invisible after the move starts.
+     fade / fade-ease: the opacity once that delay is over. */
+  #hero {
+    --hero-splash-hold: 800;
+    --hero-splash-move: 800;
+    --hero-splash-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --hero-splash-text: 1200;
+    --hero-splash-text-ease: cubic-bezier(0.45, 0.05, 0.12, 1);
+    --hero-splash-fade-delay: 420;
+    --hero-splash-fade: 700;
+    --hero-splash-fade-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .hero-copy-reveal {
+    position: relative;
+    z-index: 1;
+  }
+
+  :global(html.hero-splash) .hero-copy {
+    opacity: 0;
+  }
+
+  /* Hide the maze until the centering transform is applied, so it never
+     flashes in the final right-hand spot. */
+  :global(html.hero-splash:not(.hero-splash-ready)) .hero-maze {
+    visibility: hidden;
+  }
+
+  :global(.hero-line) {
+    display: block;
+  }
+
+  :global(html.hero-splash-settled) :global(.hero-line) {
+    transition: transform calc(var(--hero-splash-text) * 1ms) var(--hero-splash-text-ease);
+  }
+
+  :global(html.hero-splash-settled) .hero-copy {
+    transition:
+      opacity calc(var(--hero-splash-fade) * 1ms) var(--hero-splash-fade-ease)
+      calc(var(--hero-splash-fade-delay) * 1ms);
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  if (root.classList.contains("hero-splash")) {
+    const hero = document.getElementById("hero");
+    const maze = hero?.querySelector<HTMLElement>(".hero-maze");
+    const parts = [...(hero?.querySelectorAll<HTMLElement>(".hero-line") ?? [])];
+    const desktop = window.matchMedia("(min-width: 1024px)");
+
+    if (hero && maze) {
+      const styles = getComputedStyle(hero);
+      const readMs = (name: string, fallback: number) => {
+        const value = Number.parseFloat(styles.getPropertyValue(name));
+        return Number.isFinite(value) ? value : fallback;
+      };
+      const hold = readMs("--hero-splash-hold", 800);
+      const move = readMs("--hero-splash-move", 800);
+      const text = readMs("--hero-splash-text", 1200);
+      const fadeDelay = readMs("--hero-splash-fade-delay", 420);
+      const fade = readMs("--hero-splash-fade", 700);
+      const ease =
+        styles.getPropertyValue("--hero-splash-ease").trim() || "cubic-bezier(0.16, 1, 0.3, 1)";
+
+      const clearParts = () => {
+        parts.forEach((part) => {
+          part.style.transform = "";
+        });
+      };
+
+      const reset = () => {
+        maze.style.transform = "";
+        clearParts();
+        root.classList.remove("hero-splash", "hero-splash-ready", "hero-splash-settled");
+      };
+
+      window.setTimeout(() => {
+        if (!desktop.matches) {
+          reset();
+          return;
+        }
+
+        const from = maze.style.transform || "none";
+        maze.style.transform = "";
+        root.classList.add("hero-splash-settled");
+        void hero.offsetWidth;
+        parts.forEach((part) => {
+          part.style.transform = "translate3d(0, 0, 0)";
+        });
+        root.classList.remove("hero-splash");
+
+        const animation = maze.animate([{ transform: from }, { transform: "none" }], {
+          duration: move,
+          easing: ease,
+          fill: "both",
+        });
+
+        window.setTimeout(() => {
+          animation.cancel();
+          clearParts();
+          root.classList.remove("hero-splash-ready", "hero-splash-settled");
+        }, Math.max(move, text, fadeDelay + fade) + 40);
+      }, hold);
+    }
+  }
+</script>
